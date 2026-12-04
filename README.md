@@ -1,21 +1,27 @@
-GPTFF (Graph-based Pretrained Transformer Force Field) is an AI force field for
-inorganic materials.
+GPTFF2 is an upgraded version of the [Graph-based Pretrained Transformer Force Field
+(GPTFF)](https://github.com/atomly-materials-research-lab/gptff) for inorganic materials. Compared with the original GPTFF, GPTFF2 introduces three architectural improvements:
+- **Energy readout.** GPTFF2 sums per-atom energies, so total energy scales with the number of unit cells in a supercell.
+- **Geometry encoding.** Legendre polynomials encode bond angles in three-body interactions. A smooth radial cutoff makes neighbor contributions vanish continuously at the cutoff.
+- **Local attention.** Optional multi-head attention weights each atom's neighbors within the cutoff. The local radial density modulates the resulting atom update.
 
 ## Installation
 
-Python 3.12 or newer is required.
-
-Clone this repository and install:
+With Python 3.12 or newer, run the following command from the repository root to install GPTFF2 in editable mode.
 
 ```bash
-pip install .
+pip install -e .
 ```
 
 ## Quick Start
 
-The package ships with the default `GPTFF-MatPES_PBE_2025.2.pt` checkpoint,
-which is used automatically by the calculation tools unless a
-custom model is provided.
+The default model is `GPTFF2-MatPES_PBE_2025.2`. For metals and alloys, the package
+also includes `GPTFF2-Metal-Energy` and `GPTFF2-Metal-Force`. Select a checkpoint
+with `model_name` in Python or `--model-name` on the command line. See the
+[GPTFF2-Metal training coverage and test errors](pretrained/OMAT24-Metal/README.md).
+
+```bash
+gptff2 relaxation POSCAR --model-name GPTFF2-Metal-Force --output relaxed.cif
+```
 
 ### Relax a structure
 
@@ -24,7 +30,7 @@ Python API:
 ```python
 from pymatgen.core import Structure
 
-from gptff.tasks.relaxation import ASERelaxationRunner
+from gptff2.tasks.relaxation import ASERelaxationRunner
 
 structure = Structure.from_file("POSCAR")
 runner = ASERelaxationRunner()
@@ -37,13 +43,13 @@ relaxed_structure.to(filename="relaxed.cif")
 Command line:
 
 ```bash
-gptff relaxation POSCAR --output relaxed.cif
+gptff2 relaxation POSCAR --output relaxed.cif
 ```
 
 Common options:
 
 ```bash
-gptff relaxation POSCAR \
+gptff2 relaxation POSCAR \
   --output relaxed.vasp \
   --device cpu \
   --model-path /path/to/checkpoint.pt \
@@ -61,7 +67,7 @@ Create an `AtomicDataset` from labeled pymatgen structures:
 import numpy as np
 from pymatgen.core import Structure
 
-from gptff.data import AtomicDataset, AtomicSample
+from gptff2.data import AtomicDataset, AtomicSample
 
 structure = Structure.from_file("POSCAR")
 dataset = AtomicDataset(
@@ -91,13 +97,13 @@ data:
 Then launch training:
 
 ```bash
-gptff train config.yaml
+gptff2 train config.yaml
 ```
 
 Resume an interrupted run from its latest complete epoch with:
 
 ```bash
-gptff train config.yaml --resume output/last.pt
+gptff2 train config.yaml --resume output/last.pt
 ```
 
 Resume requires the original trajectory-defining configuration and distributed
@@ -108,7 +114,7 @@ remain in `training.output_dir` so the associated best checkpoints are available
 For multi-GPU training, launch with PyTorch DDP:
 
 ```bash
-torchrun --nproc_per_node=4 -m gptff.cli train config.yaml
+torchrun --nproc_per_node=4 -m gptff2.cli train config.yaml
 ```
 
 ### Label conventions
@@ -148,11 +154,11 @@ the configured decay interval.
 Set `training.grad_clip_norm` to `0` to disable gradient clipping, or to a
 positive finite value to clip the total gradient norm.
 
-For large datasets, GPTFF also supports precomputed sharded HDF5 graph datasets:
+For large datasets, GPTFF2 also supports precomputed sharded HDF5 graph datasets:
 
 ```yaml
 data:
-  dataset_path: /path/to/dataset.gptff
+  dataset_path: /path/to/dataset.gptff2
   dataset_format: sharded_hdf5_graph
 ```
 
@@ -163,9 +169,9 @@ inference checkpoints for the best validation energy MAE and force MAE.
 
 ## Reference
 
-If you found GPTFF useful, please cite our article:
+If you found GPTFF2 useful, please cite our original GPTFF article:
 
-```
+```bibtex
 @article{XIE2024,
 title = {GPTFF: A high-accuracy out-of-the-box universal AI force field for arbitrary inorganic materials},
 journal = {Science Bulletin},
@@ -175,5 +181,22 @@ doi = {https://doi.org/10.1016/j.scib.2024.08.039},
 url = {https://www.sciencedirect.com/science/article/pii/S2095927324006327},
 author = {Fankai Xie and Tenglong Lu and Sheng Meng and Miao Liu},
 keywords = {Data Science, Molecular Dynamics, Graph Neural Network, Universal Fore Field},
+}
+```
+
+GPTFF-mol uses the original GPTFF architecture. Its molecular models were trained on
+the OpenGEM26 dataset of organic molecule optimization trajectories. The
+[molecular checkpoints are available in the original GPTFF repository](https://github.com/atomly-materials-research-lab/GPTFF/tree/main/pretrained/molecular).
+
+```bibtex
+@misc{huang2026gptffmol,
+title = {Graph Neural Network Force Fields (GPTFF-mol) for Organic Molecules from Optimization Trajectories (OpenGEM26)},
+author = {Yifan Huang and Fankai Xie and Jiangnan Zheng and Tenglong Lu and Sheng Meng and Miao Liu},
+year = {2026},
+eprint = {2607.21369},
+archivePrefix = {arXiv},
+primaryClass = {physics.chem-ph},
+doi = {10.48550/arXiv.2607.21369},
+url = {https://arxiv.org/abs/2607.21369},
 }
 ```

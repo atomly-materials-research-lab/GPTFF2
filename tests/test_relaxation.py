@@ -6,10 +6,10 @@ from ase.constraints import FixAtoms, FixSymmetry
 from ase.filters import FrechetCellFilter
 from pymatgen.core import Lattice, Structure
 
-import gptff.tasks.relaxation.ase as ase_relaxation_module
-from gptff.tasks import ASERelaxationRunner as top_level_ASERelaxationRunner
-from gptff.tasks.relaxation import ASERelaxationRunner
-from gptff.utils.labels import EV_PER_ANG3_TO_GPA
+import gptff2.tasks.relaxation.ase as ase_relaxation_module
+from gptff2.tasks import ASERelaxationRunner as top_level_ASERelaxationRunner
+from gptff2.tasks.relaxation import ASERelaxationRunner
+from gptff2.utils.labels import EV_PER_ANG3_TO_GPA
 
 
 def test_ase_relaxation_runner_is_reexported_from_tasks():
@@ -172,13 +172,13 @@ def test_ase_relaxation_runner_cell_filter_tracks_generalized_force_and_pressure
 def test_ase_relaxation_runner_lazily_creates_and_reuses_default_calculator(monkeypatch):
     created = []
 
-    class _FakeGPTFFASECalculator(_ConstantCalculator):
+    class _FakeGPTFF2ASECalculator(_ConstantCalculator):
         def __init__(self, **kwargs):
             created.append(kwargs)
             super().__init__(forces=np.zeros((1, 3)), stress=np.zeros(6))
             self.potential = None
 
-    monkeypatch.setattr(ase_relaxation_module, "ASECalculator", _FakeGPTFFASECalculator)
+    monkeypatch.setattr(ase_relaxation_module, "ASECalculator", _FakeGPTFF2ASECalculator)
 
     runner = ASERelaxationRunner(
         relax_atoms=False,
@@ -237,7 +237,7 @@ def test_ase_relaxation_runner_requires_stress_for_cell_relaxation():
 
 
 def test_ase_relaxation_runner_rejects_mixed_calculator_and_model_args():
-    with pytest.raises(ValueError, match="ase_calculator or GPTFF model selection"):
+    with pytest.raises(ValueError, match="ase_calculator or GPTFF2 model selection"):
         ASERelaxationRunner(
             ase_calculator=_ConstantCalculator(),
             model_path="custom.pt",

@@ -1,6 +1,6 @@
 import numpy as np
 
-from gptff.utils.labels import (
+from gptff2.utils.labels import (
     convert_vasp_stress_to_gpa,
     stress_matrix_to_ase_voigt,
 )

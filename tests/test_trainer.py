@@ -11,35 +11,35 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-import gptff.trainer.checkpoint as checkpoint_module
-import gptff.trainer.loss as loss_module
-import gptff.trainer.trainer as trainer_module
-from gptff.data import (
+import gptff2.trainer.checkpoint as checkpoint_module
+import gptff2.trainer.loss as loss_module
+import gptff2.trainer.trainer as trainer_module
+from gptff2.data import (
     AtomicDataset,
     AtomicSample,
     apply_fitted_element_refs,
     build_graph_datasets,
 )
-from gptff.graph import CrystalGraphBatch, CrystalGraphConverter
-from gptff.model import GPTFFConfig
-from gptff.model.model import GPTFF
-from gptff.trainer import distributed as distributed_module
-from gptff.trainer.checkpoint import (
+from gptff2.graph import CrystalGraphBatch, CrystalGraphConverter
+from gptff2.model import GPTFF2Config
+from gptff2.model.model import GPTFF2
+from gptff2.trainer import distributed as distributed_module
+from gptff2.trainer.checkpoint import (
     INFERENCE_CHECKPOINT_TYPE,
     TRAINING_CHECKPOINT_TYPE,
     capture_local_rng_state,
     restore_local_rng_state,
 )
-from gptff.trainer.config import OptimizerConfig, load_config
-from gptff.trainer.distributed import (
+from gptff2.trainer.config import OptimizerConfig, load_config
+from gptff2.trainer.distributed import (
     DistributedContext,
     barrier,
     cleanup_distributed,
     gather_object_to_main,
     unwrap_model,
 )
-from gptff.trainer.evaluation import EvaluationRecord
-from gptff.trainer.logger import (
+from gptff2.trainer.evaluation import EvaluationRecord
+from gptff2.trainer.logger import (
     HISTORY_FIELDS,
     CompositeLogger,
     ConsoleLogger,
@@ -49,9 +49,9 @@ from gptff.trainer.logger import (
     WandBLogger,
     reconcile_history_for_resume,
 )
-from gptff.trainer.loss import BatchLoss
-from gptff.trainer.scheduler import build_lr_scheduler, scheduler_steps_per_epoch
-from gptff.trainer.trainer import (
+from gptff2.trainer.loss import BatchLoss
+from gptff2.trainer.scheduler import build_lr_scheduler, scheduler_steps_per_epoch
+from gptff2.trainer.trainer import (
     AverageMeter,
     EpochMetrics,
     Trainer,
@@ -68,8 +68,8 @@ from gptff.trainer.trainer import (
     sync_epoch_metrics,
     use_cuda_amp,
 )
-from gptff.utils.labels import EV_PER_ANG3_TO_GPA
-from gptff.utils.reproducibility import create_data_loader_generators
+from gptff2.utils.labels import EV_PER_ANG3_TO_GPA
+from gptff2.utils.reproducibility import create_data_loader_generators
 
 
 def test_trainer_config_parses_sections_without_side_effects():
@@ -103,7 +103,7 @@ def test_trainer_config_parses_sections_without_side_effects():
     assert config.training.distributed == "auto"
     assert config.training.persistent_workers is False
     assert config.logging.wandb.enabled is True
-    assert config.logging.wandb.project == "gptff"
+    assert config.logging.wandb.project == "gptff2"
     checkpoint_config = config.checkpoint_dict()
     assert checkpoint_config["data"]["dataset_path"] == "dataset.json"
     assert checkpoint_config["data"]["dataset_format"] == "atomic_json"
@@ -196,12 +196,12 @@ def test_training_config_rejects_removed_max_open_files():
 
 def test_training_config_parses_sharded_graph_dataset_format():
     raw_config = _raw_config()
-    raw_config["data"]["dataset_path"] = "dataset.gptff"
+    raw_config["data"]["dataset_path"] = "dataset.gptff2"
     raw_config["data"]["dataset_format"] = "sharded-hdf5-graph"
 
     config = TrainingConfig.from_dict(raw_config)
 
-    assert config.data.dataset_path == "dataset.gptff"
+    assert config.data.dataset_path == "dataset.gptff2"
     assert config.data.dataset_format == "sharded_hdf5_graph"
 
 
@@ -590,7 +590,7 @@ def test_build_optimizer_excludes_scales_norms_and_biases_from_weight_decay():
         "weight_decay": 1e-2,
     }
     config = TrainingConfig.from_dict(raw_config)
-    model = GPTFF(config.model)
+    model = GPTFF2(config.model)
 
     optimizer = build_optimizer(model, config)
 
@@ -726,7 +726,7 @@ def test_training_config_builds_model_config_only_from_model_fields():
 
     model_config = config.model
 
-    assert isinstance(model_config, GPTFFConfig)
+    assert isinstance(model_config, GPTFF2Config)
     assert model_config.num_readout_layers == 4
     assert model_config.readout_atom_norm is True
     assert model_config.interaction_dropout == pytest.approx(0.1)
@@ -1310,9 +1310,9 @@ import sys
 
 import torch
 
-from gptff.trainer.checkpoint import capture_local_rng_state
-from gptff.trainer.distributed import DistributedContext, gather_object_to_main
-from gptff.utils.reproducibility import create_data_loader_generators
+from gptff2.trainer.checkpoint import capture_local_rng_state
+from gptff2.trainer.distributed import DistributedContext, gather_object_to_main
+from gptff2.utils.reproducibility import create_data_loader_generators
 
 rank = int(sys.argv[1])
 torch.distributed.init_process_group(
@@ -1498,7 +1498,7 @@ def test_save_checkpoint_writes_separate_model_config(tmp_path):
 
     assert state["checkpoint_type"] == TRAINING_CHECKPOINT_TYPE
     assert state["checkpoint_version"] == 1
-    assert state["model_name"] == "GPTFF"
+    assert state["model_name"] == "GPTFF2"
     assert state["best_energy_mae"] == pytest.approx(0.1)
     assert state["best_force_mae"] == pytest.approx(0.2)
     assert state["best_validation_metric"] == pytest.approx(0.2)
@@ -1922,7 +1922,7 @@ def _evaluation_record():
 def _wandb_config(**kwargs):
     return SimpleNamespace(
         enabled=kwargs.get("enabled", True),
-        project=kwargs.get("project", "gptff"),
+        project=kwargs.get("project", "gptff2"),
         entity=kwargs.get("entity"),
         name=kwargs.get("name"),
         group=kwargs.get("group"),

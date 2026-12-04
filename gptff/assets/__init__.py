@@ -1,1 +1,0 @@
-"""Packaged GPTFF model assets."""

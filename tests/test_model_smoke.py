@@ -2,13 +2,13 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.graph import CrystalGraphBatch, CrystalGraphConverter
-from gptff.inference import predict_energy_forces_stress
-from gptff.model import GPTFF, GPTFFConfig
+from gptff2.graph import CrystalGraphBatch, CrystalGraphConverter
+from gptff2.inference import predict_energy_forces_stress
+from gptff2.model import GPTFF2, GPTFF2Config
 
 
 def test_model_forward_and_efs_with_smooth_radial_basis():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -27,7 +27,7 @@ def test_model_forward_and_efs_with_smooth_radial_basis():
     batch = CrystalGraphBatch.from_graphs([graph])
 
     energy, forces, stress = predict_energy_forces_stress(
-        GPTFF(cfg),
+        GPTFF2(cfg),
         batch,
         create_graph=True,
         compute_stress=True,
@@ -42,7 +42,7 @@ def test_model_forward_and_efs_with_smooth_radial_basis():
 
 
 def test_model_forward_and_efs_with_atom_attention():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -67,7 +67,7 @@ def test_model_forward_and_efs_with_atom_attention():
     batch = CrystalGraphBatch.from_graphs([graph])
 
     energy, forces, stress = predict_energy_forces_stress(
-        GPTFF(cfg),
+        GPTFF2(cfg),
         batch,
         create_graph=True,
         compute_stress=True,
@@ -82,7 +82,7 @@ def test_model_forward_and_efs_with_atom_attention():
 
 
 def test_model_rejects_radial_cutoff_mismatch():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -100,11 +100,11 @@ def test_model_rejects_radial_cutoff_mismatch():
     batch = CrystalGraphBatch.from_graphs([graph]).with_geometry()
 
     with pytest.raises(ValueError, match="Graph radial_cutoff 2.9"):
-        GPTFF(cfg)(batch)
+        GPTFF2(cfg)(batch)
 
 
 def test_model_rejects_angle_cutoff_mismatch():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -122,7 +122,7 @@ def test_model_rejects_angle_cutoff_mismatch():
     batch = CrystalGraphBatch.from_graphs([graph]).with_geometry()
 
     with pytest.raises(ValueError, match="Graph angle_cutoff 2.5"):
-        GPTFF(cfg)(batch)
+        GPTFF2(cfg)(batch)
 
 
 def test_prediction_uses_model_total_energy():
@@ -169,8 +169,8 @@ def test_prediction_can_skip_stress_derivatives():
 
 def test_model_force_is_smooth_across_linear_triplet():
     torch.manual_seed(7)
-    model = GPTFF(
-        GPTFFConfig(
+    model = GPTFF2(
+        GPTFF2Config(
             atom_feature_dim=8,
             edge_feature_dim=8,
             num_interaction_blocks=1,

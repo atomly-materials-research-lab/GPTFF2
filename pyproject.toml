@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gptff"
+name = "gptff2"
 version = "0.1.0"
 description = "Graph-based Pretrained Transformer Force Field."
 readme = "README.md"
@@ -30,16 +30,16 @@ dev = ["ruff>=0.15.20", "pytest>=9.1.1"]
 wandb = ["wandb>=0.27.2"]
 
 [tool.setuptools.packages]
-find = { include = ["gptff*"], exclude = ["test*"] }
+find = { include = ["gptff2*"], exclude = ["test*"] }
 
 [tool.setuptools.package-data]
-"gptff.assets" = ["MatPES-PBE-2025.2/*.pt"]
+"gptff2.assets" = ["MatPES-PBE-2025.2/*.pt", "GPTFF2-Metal/*.pt"]
 
 [project.scripts]
-gptff = "gptff.cli:main"
+gptff2 = "gptff2.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/atomly-materials-research-lab/GPTFF"
+Homepage = "https://github.com/atomly-materials-research-lab/GPTFF2"
 
 [tool.ruff]
 line-length = 100

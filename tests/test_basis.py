@@ -1,6 +1,6 @@
 import torch
 
-from gptff.model.basis import LegendreAngleBasis, PolynomialCutoff, RadialBesselBasis
+from gptff2.model.basis import LegendreAngleBasis, PolynomialCutoff, RadialBesselBasis
 
 
 def test_radial_bessel_basis_shape():
