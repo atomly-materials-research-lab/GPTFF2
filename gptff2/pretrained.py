@@ -34,7 +34,21 @@ PRETRAINED_MODELS: Final[Mapping[str, PretrainedModelSpec]] = {
         resource_package=DEFAULT_MODEL_RESOURCE_PACKAGE,
         resource_parts=DEFAULT_MODEL_RESOURCE_PARTS,
         sha256=DEFAULT_MODEL_SHA256,
-    )
+    ),
+    "GPTFF2-Metal-Energy": PretrainedModelSpec(
+        name="GPTFF2-Metal-Energy",
+        filename="GPTFF2-Metal-Energy.pt",
+        resource_package=DEFAULT_MODEL_RESOURCE_PACKAGE,
+        resource_parts=("GPTFF2-Metal", "GPTFF2-Metal-Energy.pt"),
+        sha256="c7ebca408288f18f24f0ff9bdc24e0ef73eb9df0da860aad500a1f4499f9343d",
+    ),
+    "GPTFF2-Metal-Force": PretrainedModelSpec(
+        name="GPTFF2-Metal-Force",
+        filename="GPTFF2-Metal-Force.pt",
+        resource_package=DEFAULT_MODEL_RESOURCE_PACKAGE,
+        resource_parts=("GPTFF2-Metal", "GPTFF2-Metal-Force.pt"),
+        sha256="2c17fefee7d149f5862fbaab15bda6fc0eca5d599640833708fed8903f6fc64e",
+    ),
 }
 
 

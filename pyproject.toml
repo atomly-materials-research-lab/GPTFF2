@@ -33,7 +33,7 @@ wandb = ["wandb>=0.27.2"]
 find = { include = ["gptff2*"], exclude = ["test*"] }
 
 [tool.setuptools.package-data]
-"gptff2.assets" = ["MatPES-PBE-2025.2/*.pt"]
+"gptff2.assets" = ["MatPES-PBE-2025.2/*.pt", "GPTFF2-Metal/*.pt"]
 
 [project.scripts]
 gptff2 = "gptff2.cli:main"

@@ -14,9 +14,14 @@ pip install -e .
 
 ## Quick Start
 
-The package ships with the default `GPTFF2-MatPES_PBE_2025.2.pt` checkpoint,
-which is used automatically by the calculation tools unless a
-custom model is provided.
+The default model is `GPTFF2-MatPES_PBE_2025.2`. For metals and alloys, the package
+also includes `GPTFF2-Metal-Energy` and `GPTFF2-Metal-Force`. Select a checkpoint
+with `model_name` in Python or `--model-name` on the command line. See the
+[GPTFF2-Metal training coverage and test errors](pretrained/OMAT24-Metal/README.md).
+
+```bash
+gptff2 relaxation POSCAR --model-name GPTFF2-Metal-Force --output relaxed.cif
+```
 
 ### Relax a structure
 
@@ -166,7 +171,7 @@ inference checkpoints for the best validation energy MAE and force MAE.
 
 If you found GPTFF2 useful, please cite our original GPTFF article:
 
-```
+```bibtex
 @article{XIE2024,
 title = {GPTFF: A high-accuracy out-of-the-box universal AI force field for arbitrary inorganic materials},
 journal = {Science Bulletin},
@@ -176,5 +181,22 @@ doi = {https://doi.org/10.1016/j.scib.2024.08.039},
 url = {https://www.sciencedirect.com/science/article/pii/S2095927324006327},
 author = {Fankai Xie and Tenglong Lu and Sheng Meng and Miao Liu},
 keywords = {Data Science, Molecular Dynamics, Graph Neural Network, Universal Fore Field},
+}
+```
+
+GPTFF-mol uses the original GPTFF architecture. Its molecular models were trained on
+the OpenGEM26 dataset of organic molecule optimization trajectories. The
+[molecular checkpoints are available in the original GPTFF repository](https://github.com/atomly-materials-research-lab/GPTFF/tree/main/pretrained/molecular).
+
+```bibtex
+@misc{huang2026gptffmol,
+title = {Graph Neural Network Force Fields (GPTFF-mol) for Organic Molecules from Optimization Trajectories (OpenGEM26)},
+author = {Yifan Huang and Fankai Xie and Jiangnan Zheng and Tenglong Lu and Sheng Meng and Miao Liu},
+year = {2026},
+eprint = {2607.21369},
+archivePrefix = {arXiv},
+primaryClass = {physics.chem-ph},
+doi = {10.48550/arXiv.2607.21369},
+url = {https://arxiv.org/abs/2607.21369},
 }
 ```

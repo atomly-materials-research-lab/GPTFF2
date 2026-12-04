@@ -24,20 +24,25 @@ def test_ase_calculator_uses_packaged_default_model():
     assert calc.model.training is False
 
 
-def test_packaged_default_model_matches_pretrained_directory_copy():
-    checksum = model_checksum()
-    assert checksum == get_model_spec().sha256
-    assert checksum == path_checksum(
-        Path(__file__).resolve().parents[1]
-        / "pretrained"
-        / "MatPES-PBE-2025.2"
-        / "GPTFF2-MatPES_PBE_2025.2.pt"
-    )
+@pytest.mark.parametrize(
+    ("name", "directory"),
+    [
+        (DEFAULT_MODEL_NAME, "MatPES-PBE-2025.2"),
+        ("GPTFF2-Metal-Energy", "OMAT24-Metal"),
+        ("GPTFF2-Metal-Force", "OMAT24-Metal"),
+    ],
+)
+def test_packaged_model_matches_pretrained_directory_copy(name, directory):
+    spec = get_model_spec(name)
+    source = Path(__file__).resolve().parents[1] / "pretrained" / directory / spec.filename
+    assert model_checksum(name) == spec.sha256 == path_checksum(source)
 
 
-def test_packaged_default_checkpoint_loads_on_cpu():
-    potential = GPTFF2Potential.from_pretrained(device="cpu")
+@pytest.mark.parametrize("name", [DEFAULT_MODEL_NAME, "GPTFF2-Metal-Energy", "GPTFF2-Metal-Force"])
+def test_packaged_checkpoint_loads_on_cpu(name):
+    potential = GPTFF2Potential.from_pretrained(model_name=name, device="cpu")
 
+    assert potential.model_name == name
     assert all(tensor.device.type == "cpu" for tensor in potential.model.state_dict().values())
 
 

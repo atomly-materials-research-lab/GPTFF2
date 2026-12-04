@@ -4,6 +4,8 @@ import argparse
 from inspect import isclass
 from pathlib import Path
 
+from gptff2.pretrained import available_models
+
 
 def register_relaxation_command(commands: argparse._SubParsersAction) -> None:
     parser = commands.add_parser(
@@ -26,6 +28,7 @@ def register_relaxation_command(commands: argparse._SubParsersAction) -> None:
     model_selection = parser.add_mutually_exclusive_group()
     model_selection.add_argument(
         "--model-name",
+        choices=available_models(),
         default=None,
         help="registered GPTFF2 model name; defaults to the packaged model",
     )

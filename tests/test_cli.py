@@ -155,7 +155,7 @@ def test_relaxation_parser_rejects_model_name_with_model_path() -> None:
                 "--output",
                 "relaxed.cif",
                 "--model-name",
-                "default",
+                "GPTFF2-Metal-Energy",
                 "--model-path",
                 "custom.pt",
             ]
