@@ -1,8 +1,8 @@
 GPTFF2 is an upgraded version of the [Graph-based Pretrained Transformer Force Field
-(GPTFF)](https://github.com/atomly-materials-research-lab/gptff) for inorganic materials.
-Its interaction blocks encode bond angles with Legendre polynomials and update edge
-features through gated three-body and pair interactions. Atom updates can use
-multi-head attention over neighbors, modulated by the local radial density.
+(GPTFF)](https://github.com/atomly-materials-research-lab/gptff) for inorganic materials. Compared with the original GPTFF, GPTFF2 introduces three architectural improvements:
+- **Energy readout.** GPTFF2 sums per-atom energies, so total energy scales with the number of unit cells in a supercell.
+- **Geometry encoding.** Legendre polynomials encode bond angles in three-body interactions. A smooth radial cutoff makes neighbor contributions vanish continuously at the cutoff.
+- **Local attention.** Optional multi-head attention weights each atom's neighbors within the cutoff. The local radial density modulates the resulting atom update.
 
 ## Installation
 
