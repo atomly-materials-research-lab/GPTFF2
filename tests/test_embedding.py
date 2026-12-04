@@ -2,8 +2,8 @@ import pytest
 import torch
 import torch.nn as nn
 
-from gptff.model import GPTFF, GPTFFConfig
-from gptff.model.encoders import (
+from gptff2.model import GPTFF2, GPTFF2Config
+from gptff2.model.encoders import (
     AtomEmbedding,
     EdgeEmbedding,
     EdgeModulationProjection,
@@ -80,7 +80,7 @@ def test_triplet_modulation_projection_preserves_zero_basis():
 
 
 def test_triplet_modulation_uses_angle_cutoff_independently():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -91,7 +91,7 @@ def test_triplet_modulation_uses_angle_cutoff_independently():
         cutoff_coeff=5,
         max_atomic_number=94,
     )
-    model = GPTFF(cfg)
+    model = GPTFF2(cfg)
     distances = torch.tensor([2.5])
 
     edge_basis = model.geometry_embedding.edge_rbf(distances)
@@ -104,7 +104,7 @@ def test_triplet_modulation_uses_angle_cutoff_independently():
 
 
 def test_default_model_uses_embedding_modules():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -116,7 +116,7 @@ def test_default_model_uses_embedding_modules():
         max_atomic_number=94,
     )
 
-    model = GPTFF(cfg)
+    model = GPTFF2(cfg)
 
     assert isinstance(model.atom_embedding, AtomEmbedding)
     assert isinstance(model.geometry_embedding, GeometryEmbedding)
@@ -135,7 +135,7 @@ def test_default_model_uses_embedding_modules():
 
 
 def test_default_model_can_disable_readout_atom_norm():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -148,6 +148,6 @@ def test_default_model_can_disable_readout_atom_norm():
         readout_atom_norm=False,
     )
 
-    model = GPTFF(cfg)
+    model = GPTFF2(cfg)
 
     assert isinstance(model.readout_atom_norm, nn.Identity)

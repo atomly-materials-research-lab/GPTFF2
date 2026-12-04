@@ -5,15 +5,15 @@ import pytest
 import torch
 from ase import Atoms
 
-from gptff.interfaces import ASECalculator
-from gptff.model import GPTFF, GPTFFConfig
-from gptff.pretrained import (
+from gptff2.interfaces import ASECalculator
+from gptff2.model import GPTFF2, GPTFF2Config
+from gptff2.pretrained import (
     DEFAULT_MODEL_NAME,
     get_model_spec,
     model_checksum,
     path_checksum,
 )
-from gptff.runtime import GPTFFPotential
+from gptff2.runtime import GPTFF2Potential
 
 
 def test_ase_calculator_uses_packaged_default_model():
@@ -31,12 +31,12 @@ def test_packaged_default_model_matches_pretrained_directory_copy():
         Path(__file__).resolve().parents[1]
         / "pretrained"
         / "MatPES-PBE-2025.2"
-        / "GPTFF-MatPES_PBE_2025.2.pt"
+        / "GPTFF2-MatPES_PBE_2025.2.pt"
     )
 
 
 def test_packaged_default_checkpoint_loads_on_cpu():
-    potential = GPTFFPotential.from_pretrained(device="cpu")
+    potential = GPTFF2Potential.from_pretrained(device="cpu")
 
     assert all(tensor.device.type == "cpu" for tensor in potential.model.state_dict().values())
 
@@ -62,7 +62,7 @@ def test_custom_model_path_is_not_labeled_as_default(tmp_path):
 
 def test_ase_calculator_rejects_potential_with_device_override(tmp_path):
     checkpoint_path = _write_test_checkpoint(tmp_path)
-    potential = GPTFFPotential.from_pretrained(model_path=checkpoint_path, device="cpu")
+    potential = GPTFF2Potential.from_pretrained(model_path=checkpoint_path, device="cpu")
 
     with pytest.raises(ValueError, match="Pass either a potential"):
         ASECalculator(potential=potential, device="cpu")
@@ -133,7 +133,7 @@ def test_ase_calculator_skips_stress_for_force_only_requests(tmp_path):
 
 
 def _write_test_checkpoint(tmp_path):
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -143,7 +143,7 @@ def _write_test_checkpoint(tmp_path):
         angle_cutoff=3.0,
         cutoff_coeff=5,
     )
-    model = GPTFF(cfg)
+    model = GPTFF2(cfg)
     checkpoint_path = tmp_path / "checkpoint.pth"
     torch.save(
         {
@@ -152,7 +152,7 @@ def _write_test_checkpoint(tmp_path):
             "best_validation_metric": 0.0,
             "optimizer": {},
             "training_config": {},
-            "model_name": "GPTFF",
+            "model_name": "GPTFF2",
             "model_config": cfg.to_dict(),
         },
         checkpoint_path,

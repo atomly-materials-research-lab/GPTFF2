@@ -2,12 +2,12 @@ import numpy as np
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.graph import CrystalGraph, CrystalGraphBatch, CrystalGraphConverter
-from gptff.model import GPTFF, GPTFFConfig
+from gptff2.graph import CrystalGraph, CrystalGraphBatch, CrystalGraphConverter
+from gptff2.model import GPTFF2, GPTFF2Config
 
 
 def test_atomwise_readout_is_extensive_for_disconnected_copies():
-    cfg = GPTFFConfig(
+    cfg = GPTFF2Config(
         atom_feature_dim=8,
         edge_feature_dim=8,
         num_interaction_blocks=1,
@@ -20,7 +20,7 @@ def test_atomwise_readout_is_extensive_for_disconnected_copies():
     structure = Structure(Lattice.cubic(2.0), ["Na"], [[0.0, 0.0, 0.0]])
     graph = CrystalGraphConverter(radial_cutoff=2.1, angle_cutoff=2.1).convert(structure)
     doubled_graph = _make_disconnected_double_graph(graph)
-    model = GPTFF(cfg)
+    model = GPTFF2(cfg)
 
     single_energy = model(CrystalGraphBatch.from_graphs([graph]).with_geometry())
     doubled_energy = model(CrystalGraphBatch.from_graphs([doubled_graph]).with_geometry())

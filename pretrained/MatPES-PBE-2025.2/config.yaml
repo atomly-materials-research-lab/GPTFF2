@@ -52,19 +52,19 @@ loss:
 logging:
   wandb:
     enabled: true
-    project: gptff-matpes-pbe
+    project: gptff2-matpes-pbe
     entity: null
     name: MatPES-PBE-2025.2
     group: null
     tags:
       - MatPES-PBE
-      - gptff
+      - gptff2
     notes: null
     mode: offline
     job_type: train
 
 data:
-  dataset_path: data/MatPES-PBE-2025.2.gptff.json
+  dataset_path: data/MatPES-PBE-2025.2.gptff2.json
   validation_fraction: 0.05
   test_fraction: 0.05
   split_seed: 42

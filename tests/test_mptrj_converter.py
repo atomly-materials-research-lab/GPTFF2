@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from pymatgen.core import Lattice, Structure
 
-from gptff.data import ShardedGraphDataset
+from gptff2.data import ShardedGraphDataset
 
 
 def test_iter_mptrj_frames_streams_nested_frames(tmp_path):
@@ -62,7 +62,7 @@ def test_iter_mptrj_frames_respects_max_materials(tmp_path):
 def test_convert_to_sharded_hdf5_uses_num_process_for_shard_count(tmp_path):
     converter = _load_mptrj_converter()
     input_path = tmp_path / "mptrj.json"
-    output_path = tmp_path / "mptrj.gptff"
+    output_path = tmp_path / "mptrj.gptff2"
     structure = Structure(Lattice.cubic(3.0), ["Na"], [[0.0, 0.0, 0.0]]).as_dict()
     input_path.write_text(
         json.dumps(
@@ -115,9 +115,9 @@ def _load_mptrj_converter():
         / "pretrained"
         / "MPtrj"
         / "data"
-        / "convert_mptrj_to_gptff.py"
+        / "convert_mptrj_to_gptff2.py"
     )
-    spec = importlib.util.spec_from_file_location("convert_mptrj_to_gptff", script_path)
+    spec = importlib.util.spec_from_file_location("convert_mptrj_to_gptff2", script_path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

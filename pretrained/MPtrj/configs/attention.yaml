@@ -52,20 +52,20 @@ loss:
 logging:
   wandb:
     enabled: true
-    project: gptff-mptrj
+    project: gptff2-mptrj
     entity: null
     name: MPtrj
     group: null
     tags:
       - MPtrj
-      - gptff
+      - gptff2
       - attention
     notes: null
     mode: online
     job_type: train
 
 data:
-  dataset_path: data/MPtrj_2022.9.gptff
+  dataset_path: data/MPtrj_2022.9.gptff2
   dataset_format: sharded_hdf5_graph
   validation_fraction: 0.05
   test_fraction: 0.05

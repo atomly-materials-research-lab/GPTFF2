@@ -30,7 +30,7 @@ jobs:
       - name: Build wheel
         run: |
           python -m pip install --upgrade pip build
-          rm -rf build dist gptff.egg-info
+          rm -rf build dist gptff2.egg-info
           python -m build --wheel
 
       - name: Install wheel and test tools
@@ -42,8 +42,8 @@ jobs:
       - name: Smoke-test installed CLI
         working-directory: ${{ runner.temp }}
         run: |
-          gptff --help
-          gptff --version
+          gptff2 --help
+          gptff2 --version
 
       - name: Run tests against installed wheel
         working-directory: ${{ runner.temp }}
@@ -52,12 +52,12 @@ jobs:
           import os
           from pathlib import Path
 
-          import gptff
+          import gptff2
 
-          package_path = Path(gptff.__file__).resolve()
+          package_path = Path(gptff2.__file__).resolve()
           source_root = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
           if package_path.is_relative_to(source_root):
-              raise RuntimeError(f"Tests imported GPTFF from the source tree: {package_path}")
+              raise RuntimeError(f"Tests imported GPTFF2 from the source tree: {package_path}")
           print(f"Testing installed package: {package_path}")
           PY
           python -m pytest -q --import-mode=importlib "${GITHUB_WORKSPACE}/tests"

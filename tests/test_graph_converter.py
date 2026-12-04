@@ -5,7 +5,7 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.graph import CrystalGraphBatch, CrystalGraphConverter, GraphSample, batch_samples
+from gptff2.graph import CrystalGraphBatch, CrystalGraphConverter, GraphSample, batch_samples
 
 
 def test_periodic_self_images_are_kept():

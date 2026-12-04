@@ -1,11 +1,13 @@
+import json
 from dataclasses import replace
 
 import h5py
 import numpy as np
 import pytest
+from monty.json import MontyEncoder
 from pymatgen.core import Lattice, Structure
 
-from gptff.data import (
+from gptff2.data import (
     AtomicDataset,
     AtomicSample,
     DistributedSequentialSampler,
@@ -19,10 +21,10 @@ from gptff.data import (
     split_atomic_dataset,
     split_dataset_indices,
 )
-from gptff.graph import CrystalGraphConverter
-from gptff.trainer.config import TrainingConfig
-from gptff.trainer.distributed import DistributedContext
-from gptff.utils.reproducibility import create_data_loader_generators
+from gptff2.graph import CrystalGraphConverter
+from gptff2.trainer.config import TrainingConfig
+from gptff2.trainer.distributed import DistributedContext
+from gptff2.utils.reproducibility import create_data_loader_generators
 
 
 def test_atomic_sample_validates_and_normalizes_labels():
@@ -96,6 +98,32 @@ def test_atomic_dataset_monty_file_roundtrip(tmp_path, suffix):
     assert len(restored) == 2
 
 
+def test_atomic_json_loads_after_package_rename(tmp_path):
+    original = AtomicDataset((_sample(0),))
+    payload = original.as_dict()
+    payload["@module"] = payload["samples"][0]["@module"] = "gptff.data.dataset"
+    path = tmp_path / "legacy.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    assert AtomicDataset.from_file(path).as_dict() == original.as_dict()
+
+
+def test_atomic_json_decodes_monty_array_labels(tmp_path):
+    sample = _sample(0)
+    record = {
+        "structure": sample.structure,
+        "energy": sample.energy,
+        "forces": sample.forces,
+        "stress": sample.stress,
+    }
+    path = tmp_path / "arrays.json"
+    path.write_text(json.dumps({"samples": [record]}, cls=MontyEncoder), encoding="utf-8")
+
+    restored = AtomicDataset.from_file(path)[0]
+    np.testing.assert_array_equal(restored.forces, sample.forces)
+    np.testing.assert_array_equal(restored.stress, sample.stress)
+
+
 def test_graph_dataset_converts_raw_vasp_stress_to_gpa():
     dataset = GraphDataset(
         AtomicDataset((_sample(0, stress=np.eye(3)),)),
@@ -166,7 +194,7 @@ def test_sharded_graph_dataset_roundtrip_and_subset(tmp_path):
         )
     )
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
 
     with ShardedGraphDatasetWriter(output, name="graphs", samples_per_shard=1) as writer:
         for sample in atomic_dataset:
@@ -219,7 +247,7 @@ def test_sharded_graph_dataset_element_ref_records_do_not_load_graphs(tmp_path):
         )
     )
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
 
     with ShardedGraphDatasetWriter(output, samples_per_shard=2) as writer:
         for sample in atomic_dataset:
@@ -242,7 +270,7 @@ def test_sharded_graph_dataset_element_ref_records_do_not_load_graphs(tmp_path):
 def test_sharded_graph_dataset_writer_rejects_mixed_cutoffs(tmp_path):
     first_converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
     second_converter = CrystalGraphConverter(radial_cutoff=3.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
     sample = _sample(0)
 
     with ShardedGraphDatasetWriter(output, samples_per_shard=2) as writer:
@@ -267,7 +295,7 @@ def test_sharded_graph_dataset_writer_rejects_mixed_cutoffs(tmp_path):
 
 def test_sharded_graph_dataset_training_loader_entrypoint(tmp_path):
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
 
     with ShardedGraphDatasetWriter(
         output,
@@ -319,7 +347,7 @@ def test_sharded_graph_dataset_training_loader_entrypoint(tmp_path):
 
 def test_build_loaders_respects_persistent_workers_config(tmp_path):
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
 
     with ShardedGraphDatasetWriter(
         output,
@@ -371,7 +399,7 @@ def test_graph_cache_requires_persistent_multiprocessing_workers():
 
 def test_build_loaders_uses_distributed_samplers_without_eval_padding(tmp_path):
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
 
     with ShardedGraphDatasetWriter(
         output,
@@ -414,7 +442,7 @@ def test_build_loaders_uses_distributed_samplers_without_eval_padding(tmp_path):
 
 def test_load_training_dataset_rejects_sharded_cutoff_mismatch(tmp_path):
     converter = CrystalGraphConverter(radial_cutoff=2.0, angle_cutoff=2.0)
-    output = tmp_path / "graphs.gptff"
+    output = tmp_path / "graphs.gptff2"
     sample = _sample(0)
 
     with ShardedGraphDatasetWriter(

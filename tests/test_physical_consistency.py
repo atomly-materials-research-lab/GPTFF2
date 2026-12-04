@@ -5,16 +5,16 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.graph import CrystalGraphBatch, CrystalGraphConverter
-from gptff.inference import predict_energy_forces_stress
-from gptff.model import GPTFF, GPTFFConfig
+from gptff2.graph import CrystalGraphBatch, CrystalGraphConverter
+from gptff2.inference import predict_energy_forces_stress
+from gptff2.model import GPTFF2, GPTFF2Config
 
 RADIAL_CUTOFF = 3.0
 ANGLE_CUTOFF = 2.5
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_rigid_translation_and_rotation_consistency(atom_attention):
+def test_gptff2_rigid_translation_and_rotation_consistency(atom_attention):
     model = _build_model(atom_attention=atom_attention)
     structure = _reference_structure()
     energy, forces, stress = _predict(model, structure)
@@ -56,7 +56,7 @@ def test_gptff_rigid_translation_and_rotation_consistency(atom_attention):
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_atom_permutation_invariance_in_batch(atom_attention):
+def test_gptff2_atom_permutation_invariance_in_batch(atom_attention):
     model = _build_model(atom_attention=atom_attention)
     structure = _reference_structure()
     translated = Structure(
@@ -107,7 +107,7 @@ def test_gptff_atom_permutation_invariance_in_batch(atom_attention):
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_periodic_site_representation_invariance(atom_attention):
+def test_gptff2_periodic_site_representation_invariance(atom_attention):
     model = _build_model(atom_attention=atom_attention)
     structure = _reference_structure()
     shifted_fractional_coords = structure.frac_coords.copy()
@@ -127,7 +127,7 @@ def test_gptff_periodic_site_representation_invariance(atom_attention):
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_net_force_is_zero_per_structure_in_batch(atom_attention):
+def test_gptff2_net_force_is_zero_per_structure_in_batch(atom_attention):
     model = _build_model(atom_attention=atom_attention)
     structure = _reference_structure()
     translated = Structure(
@@ -157,7 +157,7 @@ def test_gptff_net_force_is_zero_per_structure_in_batch(atom_attention):
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_reflection_consistency(atom_attention):
+def test_gptff2_reflection_consistency(atom_attention):
     model = _build_model(atom_attention=atom_attention)
     structure = _reference_structure()
     energy, forces, stress = _predict(model, structure)
@@ -188,7 +188,7 @@ def test_gptff_reflection_consistency(atom_attention):
 
 
 @pytest.mark.parametrize("atom_attention", [False, True], ids=["message-passing", "attention"])
-def test_gptff_force_is_finite_and_small_near_radial_cutoff(atom_attention):
+def test_gptff2_force_is_finite_and_small_near_radial_cutoff(atom_attention):
     model = _build_model(atom_attention=atom_attention, radial_cutoff=RADIAL_CUTOFF)
     inside = _two_atom_distance_structure(RADIAL_CUTOFF - 1e-4)
     outside = _two_atom_distance_structure(RADIAL_CUTOFF + 1e-4)
@@ -205,7 +205,7 @@ def test_gptff_force_is_finite_and_small_near_radial_cutoff(atom_attention):
     assert outside_forces.abs().max().item() < 1e-10
 
 
-def test_full_gptff_force_matches_position_finite_difference():
+def test_full_gptff2_force_matches_position_finite_difference():
     model = _build_model()
     batch = _batch([_reference_structure()])
     _, forces, _ = predict_energy_forces_stress(
@@ -230,7 +230,7 @@ def test_full_gptff_force_matches_position_finite_difference():
 
 
 @pytest.mark.parametrize("component", [(0, 0), (0, 1), (1, 2)])
-def test_full_gptff_stress_matches_strain_finite_difference(component):
+def test_full_gptff2_stress_matches_strain_finite_difference(component):
     model = _build_model()
     batch = _batch([_reference_structure()])
     _, _, stress = predict_energy_forces_stress(
@@ -261,8 +261,8 @@ def test_full_gptff_stress_matches_strain_finite_difference(component):
 def _build_model(*, atom_attention=False, radial_cutoff=RADIAL_CUTOFF):
     torch.manual_seed(19)
     return (
-        GPTFF(
-            GPTFFConfig(
+        GPTFF2(
+            GPTFF2Config(
                 atom_feature_dim=8,
                 edge_feature_dim=8,
                 num_interaction_blocks=1,

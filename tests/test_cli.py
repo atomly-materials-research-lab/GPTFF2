@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 from pymatgen.core import Lattice, Structure
 
-import gptff.cli as cli_main
-import gptff.tasks.relaxation as relaxation_task
-import gptff.trainer.config as trainer_config
-import gptff.trainer.trainer as trainer_module
-from gptff.tasks.relaxation import RelaxationResult
+import gptff2.cli as cli_main
+import gptff2.tasks.relaxation as relaxation_task
+import gptff2.trainer.config as trainer_config
+import gptff2.trainer.trainer as trainer_module
+from gptff2.tasks.relaxation import RelaxationResult
 
 
 def test_train_command_loads_config_and_starts_training(monkeypatch, tmp_path) -> None:
@@ -124,7 +124,7 @@ def test_cli_entrypoint_help_smoke(capsys) -> None:
 
 def test_cli_module_entrypoint_runs_package() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "gptff.cli", "--help"],
+        [sys.executable, "-m", "gptff2.cli", "--help"],
         check=True,
         capture_output=True,
         text=True,
@@ -134,14 +134,14 @@ def test_cli_module_entrypoint_runs_package() -> None:
 
 
 def test_cli_main_export_is_stable_after_importing_implementation() -> None:
-    importlib.import_module("gptff.cli._app")
+    importlib.import_module("gptff2.cli._app")
 
-    from gptff.cli import main
+    from gptff2.cli import main
 
     assert callable(main)
     assert main is cli_main.main
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("gptff.cli.main")
+        importlib.import_module("gptff2.cli.main")
 
 
 def test_relaxation_parser_rejects_model_name_with_model_path() -> None:

@@ -5,9 +5,9 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.graph import CrystalGraphBatch, CrystalGraphConverter
-from gptff.inference import predict_energy_forces_stress
-from gptff.model import GPTFF, GPTFFConfig
+from gptff2.graph import CrystalGraphBatch, CrystalGraphConverter
+from gptff2.inference import predict_energy_forces_stress
+from gptff2.model import GPTFF2, GPTFF2Config
 
 
 def test_prediction_returns_zero_unused_geometry_gradients():
@@ -19,8 +19,8 @@ def test_prediction_returns_zero_unused_geometry_gradients():
     )
     graph = CrystalGraphConverter(radial_cutoff=1.0, angle_cutoff=1.0).convert(structure)
     batch = CrystalGraphBatch.from_graphs([graph])
-    model = GPTFF(
-        GPTFFConfig(
+    model = GPTFF2(
+        GPTFF2Config(
             atom_feature_dim=8,
             edge_feature_dim=8,
             num_interaction_blocks=1,

@@ -3,9 +3,9 @@ import pytest
 import torch
 from pymatgen.core import Lattice, Structure
 
-from gptff.data.dataset import AtomicDataset, AtomicSample
-from gptff.graph import CrystalGraph, GraphSample
-from gptff.model.readout import (
+from gptff2.data.dataset import AtomicDataset, AtomicSample
+from gptff2.graph import CrystalGraph, GraphSample
+from gptff2.model.readout import (
     EnergyHead,
     build_element_ref_tensor,
     fit_element_refs_from_samples,
