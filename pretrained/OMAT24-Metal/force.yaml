@@ -1,0 +1,67 @@
+model:
+  atom_feature_dim: 128
+  edge_feature_dim: 128
+  num_interaction_blocks: 3
+  num_radial: 9
+  num_angular: 9
+  radial_cutoff: 5.0
+  angle_cutoff: 4.0
+  cutoff_coeff: 5
+  max_atomic_number: 94
+  num_readout_layers: 3
+  readout_atom_norm: true
+  interaction_dropout: 0.0
+  atom_attention:
+    enabled: true
+    num_heads: 8
+    dropout: 0.0
+    use_ffn: false
+    ffn_hidden_dim: null
+    density_scale_init: 0.1
+    ffn_residual_scale_init: 0.01
+
+element_references:
+  source: data/OMat24-Metal-element-refs.json
+
+optimizer:
+  learning_rate: 0.0007
+  name: AdamW
+  weight_decay: 0.0001
+  scheduler: CosLR
+  scheduler_params:
+    decay_fraction: 0.01
+    warmup_epochs: 6
+    warmup_start_factor: 0.1
+    steps_per_epoch: 10
+
+training:
+  epochs: 200
+  batch_size: 128
+  device: cuda:0
+  num_workers: 1
+  persistent_workers: false
+  amp: false
+  grad_clip_norm: 10.0
+  seed: 42
+  deterministic: true
+  distributed: auto
+  output_dir: runs/force
+
+loss:
+  energy_loss_weight: 1.0
+  force_loss_weight: 10.0
+  stress_loss_weight: 0.1
+
+logging:
+  wandb:
+    enabled: false
+
+data:
+  dataset_path: data/omat24_pure_metal.gptff
+  dataset_format: sharded_hdf5_graph
+  validation_fraction: 0.048596721309810215
+  test_fraction: 0.068836016769902
+  split_seed: 42
+  group_by_material: false
+  cache_graphs: false
+  graph_cache_size: null
