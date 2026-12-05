@@ -4,20 +4,33 @@ GPTFF2-Metal was trained on 24,302,241 OMat24 configurations covering 60 metal
 elements. The training set includes elemental metals and alloys with up to five
 elements. Ternary and quaternary configurations make up 94% of the training set.
 
-Both models have 1,218,460 parameters. The [Energy configuration](energy.json)
-uses equal energy and force loss weights. The [Force configuration](force.json)
+Both models have 1,218,460 parameters. The [Energy configuration](energy.yaml)
+uses equal energy and force loss weights. The [Force configuration](force.yaml)
 weights the force loss ten times as heavily as the energy loss. The checkpoints
 were selected by validation energy MAE and force MAE, respectively.
 
-Both checkpoints were evaluated on the same 1,895,458 internal test configurations.
+## Internal test set
+
+The internal test set contains 1,895,458 configurations covering all 60 metals.
 The dataset was split by configuration, so a material or trajectory can appear in
-multiple splits. The table reports test MAE across all 60 elements. Stress MAE
+multiple splits. Both tables report mean absolute error (MAE). Stress MAE
 uses the six independent Voigt components.
 
 | Checkpoint | Energy (meV/atom) | Force (meV/Å) | Stress (GPa) |
 | --- | ---: | ---: | ---: |
 | [GPTFF2-Metal-Energy](GPTFF2-Metal-Energy.pt) | 15.90 | 69.46 | 1.206 |
 | [GPTFF2-Metal-Force](GPTFF2-Metal-Force.pt) | 26.60 | 61.47 | 1.445 |
+
+## OMat24 validation subset
+
+Figure 1 of the paper reports results on 397,129 configurations covering 56 metals
+from the official OMat24 validation set. This subset includes 916 configurations
+that are geometrically equivalent to training configurations.
+
+| Checkpoint | Energy (meV/atom) | Force (meV/Å) | Stress (GPa) |
+| --- | ---: | ---: | ---: |
+| [GPTFF2-Metal-Energy](GPTFF2-Metal-Energy.pt) | 19.0 | 88.7 | 0.818 |
+| [GPTFF2-Metal-Force](GPTFF2-Metal-Force.pt) | 27.7 | 78.9 | 0.837 |
 
 ## Usage
 
